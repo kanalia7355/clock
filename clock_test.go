@@ -205,6 +205,29 @@ func TestClock_NegativeDuration(t *testing.T) {
 	}
 }
 
+func TestClock_Timer_Reset_NegativeDuration(t *testing.T) {
+	clock := NewMock()
+	timer := clock.Timer(time.Second)
+	if !timer.Reset(-time.Second) {
+		t.Fatal("timer not running")
+	}
+	select {
+	case <-timer.C:
+	default:
+		t.Fatal("timer should have fired immediately after Reset")
+	}
+
+	// Resetting a stopped timer to a negative duration also fires.
+	if timer.Reset(0) {
+		t.Fatal("timer should not have been running")
+	}
+	select {
+	case <-timer.C:
+	default:
+		t.Fatal("timer should have fired immediately after Reset(0)")
+	}
+}
+
 // Ensure reset can be called immediately after reading channel
 func TestClock_Timer_Reset_Unlock(t *testing.T) {
 	clock := NewMock()

@@ -326,7 +326,6 @@ func (t *Timer) Reset(d time.Duration) bool {
 
 	t.mock.mu.Lock()
 	t.next = t.mock.now.Add(d)
-	defer t.mock.mu.Unlock()
 
 	registered := !t.stopped
 	if t.stopped {
@@ -334,6 +333,12 @@ func (t *Timer) Reset(d time.Duration) bool {
 	}
 
 	t.stopped = false
+	now := t.mock.now
+	t.mock.mu.Unlock()
+
+	// Fire immediately if the new expiry is not in the future, matching
+	// Timer() with a non-positive duration.
+	t.mock.runNextTimer(now)
 	return registered
 }
 
